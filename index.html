@@ -173,6 +173,7 @@
     font-family: var(--font-display); font-weight: 800; font-size: 16px; color: var(--ax-text-strong);
     background: var(--ax-primary-soft); border: 1px solid rgba(111, 126, 246, 0.35); border-radius: 8px; padding: 5px 12px;
   }
+  .reviews__nav { display: none; }
   .reviews__note { margin-top: 20px; font-size: 14px; color: var(--ax-text-soft); }
 
   /* ---------- Projetos (formato desafio → solução) ---------- */
@@ -287,6 +288,18 @@
   @media (max-width: 640px) {
     .section { padding: 72px 0; }
     .case__body { grid-template-columns: 1fr; }
+    /* Avaliações: uma por vez, passando para o lado */
+    .reviews { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+    .reviews::-webkit-scrollbar { display: none; }
+    .review { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; }
+    .reviews__nav:not([hidden]) { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
+    .reviews__dots { display: flex; gap: 8px; }
+    .reviews__dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--ax-border-strong); transition: background-color 150ms ease; }
+    .reviews__dots .is-on { background: var(--ax-primary-hover); }
+    .reviews__toggle { width: 44px; height: 44px; padding: 0; display: grid; place-items: center; cursor: pointer; color: var(--ax-text-strong); background: var(--ax-surface-2); border: 1px solid var(--ax-border-strong); border-radius: 10px; }
+    .reviews__toggle svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .reviews__play, .is-paused .reviews__pause { display: none; }
+    .is-paused .reviews__play { display: inline; }
     /* No celular o print abre maior que a tela e pode ser arrastado */
     .lightbox { padding: 72px 12px 12px; }
     .lightbox__close { right: 12px; }
@@ -434,7 +447,7 @@
         <h2 class="section__title">O que dizem sobre meu atendimento</h2>
         <p class="section__lead">Comentários reais deixados na pesquisa de satisfação ao fechar os chamados.</p>
       </div>
-      <div class="reviews">
+      <div class="reviews" id="reviews">
         <article class="review">
           <div class="review__stars" role="img" aria-label="Nota 5 de 5"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><span class="review__score">5/5</span></div>
           <p class="review__quote">Deyvid, sempre agíl e solicito. Resolver tudo com Facilidade. Muito gentil e amigavél.</p>
@@ -475,6 +488,10 @@
           <p class="review__quote review__quote--summary">Elogio à disponibilidade e à educação da equipe de TI.</p>
           <div class="review__meta"><span class="review__place">Marketing</span></div>
         </article>
+      </div>
+      <div class="reviews__nav" id="reviewsNav" hidden>
+        <div class="reviews__dots" aria-hidden="true"></div>
+        <button class="reviews__toggle" type="button" aria-label="Pausar a passagem automática"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="reviews__pause" d="M8 5v14M16 5v14"/><path class="reviews__play" d="M8 5l11 7-11 7z"/></svg></button>
       </div>
       <p class="reviews__note">Textos reproduzidos como foram escritos na pesquisa de satisfação. O do Marketing é um resumo do comentário.</p>
     </div>
@@ -893,6 +910,57 @@
     new IntersectionObserver(function (e) { visible = e[0].isIntersecting; visible ? play() : stop(); }).observe(hero);
   }
   play();
+})();
+</script>
+
+<script>
+/* Avaliações no celular: passam sozinhas a cada 5 s */
+(function () {
+  var track = document.getElementById('reviews');
+  var nav = document.getElementById('reviewsNav');
+  var dots = nav.querySelector('.reviews__dots');
+  var toggle = nav.querySelector('.reviews__toggle');
+  var total = track.children.length;
+  var mobile = window.matchMedia('(max-width: 640px)');
+  var DELAY = 5000;
+  var timer = null, visible = false, touching = false;
+  var paused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  for (var i = 0; i < total; i++) dots.appendChild(document.createElement('i'));
+
+  function step() { return track.children[1].offsetLeft - track.children[0].offsetLeft; }
+  function current() { return Math.round(track.scrollLeft / step()); }
+  function paint() {
+    var now = current();
+    for (var i = 0; i < total; i++) dots.children[i].classList.toggle('is-on', i === now);
+  }
+  /* Recomeça a contagem: quem passa com o dedo também ganha 5 s para ler */
+  function schedule() {
+    clearTimeout(timer);
+    if (paused || touching || !visible || !mobile.matches || document.hidden) return;
+    timer = setTimeout(function () {
+      track.scrollTo({ left: ((current() + 1) % total) * step(), behavior: 'smooth' });
+      schedule();
+    }, DELAY);
+  }
+  function showState() {
+    nav.classList.toggle('is-paused', paused);
+    toggle.setAttribute('aria-label', paused ? 'Retomar a passagem automática' : 'Pausar a passagem automática');
+  }
+
+  toggle.addEventListener('click', function () { paused = !paused; showState(); schedule(); });
+  track.addEventListener('scroll', function () { if (mobile.matches) { paint(); schedule(); } }, { passive: true });
+  track.addEventListener('touchstart', function () { touching = true; schedule(); }, { passive: true });
+  ['touchend', 'touchcancel'].forEach(function (type) {
+    track.addEventListener(type, function () { touching = false; schedule(); }, { passive: true });
+  });
+  document.addEventListener('visibilitychange', schedule);
+  mobile.addEventListener('change', function () { paint(); schedule(); });
+  new IntersectionObserver(function (e) { visible = e[e.length - 1].isIntersecting; schedule(); }, { threshold: 0.5 }).observe(track);
+
+  nav.hidden = false;
+  showState();
+  paint();
 })();
 </script>
 
