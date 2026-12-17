@@ -204,6 +204,39 @@
   .case__next p { color: var(--ax-text); }
   .case__stack { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
 
+  /* Projetos com print */
+  .case--shot { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; }
+  .case__info { display: grid; gap: 18px; }
+  .case__list { margin: 0; padding-left: 20px; color: var(--ax-text); }
+  .case__list li { padding-left: 4px; }
+  .case__list li + li { margin-top: 4px; }
+  .case__list li::marker { color: var(--ax-primary-hover); }
+  .shot {
+    display: block; width: 100%; padding: 0; overflow: hidden; cursor: zoom-in;
+    background: var(--ax-surface-2); border: 1px solid var(--ax-border-strong); border-radius: 10px; transition: border-color 150ms ease;
+  }
+  .shot:hover { border-color: var(--ax-primary); }
+  .shot:focus-visible { border-radius: 10px; }
+  .shot__bar { display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 12px; border-bottom: 1px solid var(--ax-border); }
+  .shot__bar i { width: 8px; height: 8px; border-radius: 50%; background: var(--ax-trace-node); }
+  .shot img { width: 100%; }
+
+  /* Print ampliado */
+  html:has(.lightbox[open]) { overflow: hidden; scrollbar-gutter: stable; }
+  .lightbox {
+    width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 72px 24px 24px;
+    border: 0; background: transparent; overflow: hidden;
+  }
+  .lightbox::backdrop { background: rgba(8, 11, 17, 0.92); }
+  .lightbox__view { display: flex; width: 100%; height: 100%; overflow: auto; }
+  .lightbox__view img { margin: auto; max-height: 100%; width: auto; border: 1px solid var(--ax-border-strong); border-radius: 10px; }
+  .lightbox__close {
+    position: absolute; top: 14px; right: 24px; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; cursor: pointer;
+    color: var(--ax-text-strong); background: var(--ax-surface-2); border: 1px solid var(--ax-border-strong); border-radius: 10px;
+  }
+  .lightbox__close:hover { background: var(--ax-surface-3); }
+  .lightbox__close svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
+
   /* ---------- IA ---------- */
   .ai { position: relative; overflow: hidden; border: 1px solid var(--ax-border-strong); border-radius: 24px; padding: 64px; background: var(--ax-surface); }
   .ai::before {
@@ -242,11 +275,15 @@
     .story, .numbers, .ai__grid { grid-template-columns: 1fr; }
     .story__intro { position: static; }
     .reviews { grid-template-columns: 1fr; }
-    .case { grid-template-columns: 1fr; gap: 24px; }
+    .case, .case--shot { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   }
   @media (max-width: 640px) {
     .section { padding: 72px 0; }
     .case__body { grid-template-columns: 1fr; }
+    /* No celular o print abre maior que a tela e pode ser arrastado */
+    .lightbox { padding: 72px 12px 12px; }
+    .lightbox__close { right: 12px; }
+    .lightbox__view img { width: 900px; max-width: none; max-height: none; flex: none; }
     .ai { padding: 32px 22px; }
     .numbers__big, .panel { padding: 24px; }
       .closing { padding: 96px 0 88px; }
@@ -422,78 +459,93 @@
       </div>
 
       <div class="cases">
-        <article class="case">
-          <div class="case__id">
-            <span class="case__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="2" y="14" width="4" height="6" rx="1.5"/><rect x="18" y="14" width="4" height="6" rx="1.5"/><path d="M20 20a4 4 0 0 1-4 3h-3"/></svg></span>
-            <h3 class="case__name">Mix Desk</h3>
-            <p class="case__role"><strong>Criei</strong> · do levantamento de requisitos ao front-end</p>
-          </div>
-          <div class="case__body">
+        <article class="case case--shot">
+          <button class="shot" type="button" aria-label="Ampliar a tela do Mix Desk" aria-haspopup="dialog">
+            <span class="shot__bar" aria-hidden="true"><i></i><i></i><i></i></span>
+            <img src="img/mix-desk.webp" width="1600" height="760" loading="lazy" decoding="async" alt="Tela da plataforma de chamados Mix Desk">
+          </button>
+          <div class="case__info">
+            <h3 class="case__name">Mix Desk – Plataforma de chamados</h3>
+            <p class="case__text">Criada para substituir o ClickUp, reunindo os chamados de lojas, CD e setores em um só lugar.</p>
             <div>
-              <p class="case__label">O desafio</p>
-              <p class="case__text">Os chamados da TI eram tratados numa ferramenta feita para tarefas, e as lojas acompanhavam os chamados só por e-mail.</p>
-            </div>
-            <div>
-              <p class="case__label">A solução</p>
-              <p class="case__text">Uma plataforma própria de chamados: a loja acompanha tudo, a distribuição é automática e a TI tem SLA e relatórios.</p>
-            </div>
-          </div>
-        </article>
-
-        <article class="case">
-          <div class="case__id">
-            <span class="case__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M5 11h3l2-4 3 7 2-3h4"/></svg></span>
-            <h3 class="case__name">Portal de Monitoramento de PDVs</h3>
-            <p class="case__role"><strong>Participei</strong> · com a equipe de Desenvolvimento</p>
-          </div>
-          <div class="case__body">
-            <div>
-              <p class="case__label">O desafio</p>
-              <p class="case__text">Acompanhar a situação dos PDVs e Selfs das lojas de forma clara, em um só lugar.</p>
-            </div>
-            <div>
-              <p class="case__label">A solução</p>
-              <p class="case__text">Um portal no padrão visual Arco-Mix, com login pelo C5 e as informações organizadas por página.</p>
+              <p class="case__label">O que entrega:</p>
+              <ul class="case__list">
+                <li>Lojas acompanham os próprios chamados</li>
+                <li>Distribuição automática por área</li>
+                <li>SLA e relatórios para a gestão</li>
+                <li>Login com o usuário do C5</li>
+              </ul>
             </div>
           </div>
         </article>
 
-        <article class="case">
-          <div class="case__id">
-            <span class="case__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2v9"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/></svg></span>
-            <h3 class="case__name">Mix Self</h3>
-            <p class="case__role"><strong>Participei</strong> · em parceria com o João</p>
-          </div>
-          <div class="case__body">
+        <article class="case case--shot">
+          <button class="shot" type="button" aria-label="Ampliar a tela do Monitoramento de PDVs" aria-haspopup="dialog">
+            <span class="shot__bar" aria-hidden="true"><i></i><i></i><i></i></span>
+            <img src="img/monitoramento-pdv.webp" width="1600" height="768" loading="lazy" decoding="async" alt="Painel do Monitoramento de PDVs com gráficos de comunicação, falhas de periférico e versão">
+          </button>
+          <div class="case__info">
+            <h3 class="case__name">Monitoramento de PDVs</h3>
+            <p class="case__text">Disponibilidade, versões e periféricos dos PDVs e Selfs em uma visão consolidada.</p>
             <div>
-              <p class="case__label">O desafio</p>
-              <p class="case__text">Quando um Self travava, a loja desligava o equipamento da tomada, o que danifica o hardware.</p>
-            </div>
-            <div>
-              <p class="case__label">A solução</p>
-              <p class="case__text">Reiniciar, totalizar e desligar os Selfs remotamente, pela própria loja, com segurança.</p>
-            </div>
-            <div class="case__next">
-              <p class="case__label">Próximo passo</p>
-              <p>Tornar-se a ferramenta da Frente de Loja: consulta de documentos cancelados, vale-crédito e outras rotinas do setor, com mais autonomia para a operação.</p>
+              <p class="case__label">O que entrega:</p>
+              <ul class="case__list">
+                <li>372 PDVs e Selfs acompanhados</li>
+                <li>Comunicação, falhas de periférico e versão</li>
+                <li>Movimento de caixas direto do Consinco</li>
+                <li>Filtro por loja e login com o C5</li>
+              </ul>
             </div>
           </div>
         </article>
 
-        <article class="case">
-          <div class="case__id">
-            <span class="case__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></span>
+        <article class="case case--shot">
+          <button class="shot" type="button" aria-label="Ampliar a tela do Mix Self" aria-haspopup="dialog">
+            <span class="shot__bar" aria-hidden="true"><i></i><i></i><i></i></span>
+            <img src="img/mix-self.webp" width="1600" height="766" loading="lazy" decoding="async" alt="Tela do Mix Self com os Selfs de uma loja e os comandos de reiniciar, totalizar e desligar">
+          </button>
+          <div class="case__info">
+            <h3 class="case__name">Mix Self – Controle remoto de Selfs</h3>
+            <p class="case__text">Comandos remotos para os Selfs das lojas, sem precisar desligar o equipamento da tomada.</p>
+            <div>
+              <p class="case__label">O que entrega:</p>
+              <ul class="case__list">
+                <li>Reiniciar, totalizar e desligar à distância</li>
+                <li>A própria loja executa os comandos</li>
+                <li>Status online e offline de cada Self</li>
+                <li>Protege o hardware dos Selfs</li>
+              </ul>
+            </div>
+            <div>
+              <p class="case__label">Próxima evolução:</p>
+              <ul class="case__list">
+                <li>Ferramenta da Frente de Loja</li>
+                <li>Consulta de documentos cancelados</li>
+                <li>Vale-crédito e rotinas do setor</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <article class="case case--shot">
+          <button class="shot" type="button" aria-label="Ampliar a tela da Intranet Arco-Net" aria-haspopup="dialog">
+            <span class="shot__bar" aria-hidden="true"><i></i><i></i><i></i></span>
+            <img src="img/intranet.webp" width="1600" height="770" loading="lazy" decoding="async" alt="Página inicial da intranet Arco-Net no tema escuro">
+          </button>
+          <div class="case__info">
             <h3 class="case__name">Intranet Arco-Net</h3>
-            <p class="case__role"><strong>Participei</strong> · apoio na parte visual</p>
-          </div>
-          <div class="case__body">
+            <p class="case__text">Atuação na intranet, o principal projeto da equipe de TI, na organização das páginas e no visual.</p>
             <div>
-              <p class="case__label">O desafio</p>
-              <p class="case__text">Construir a identidade visual da intranet, o principal projeto da equipe.</p>
-            </div>
-            <div>
-              <p class="case__label">A solução</p>
-              <p class="case__text">Um visual que virou a base das cores dos sistemas da TI: quem usa um reconhece os outros.</p>
+              <p class="case__label">O que entreguei:</p>
+              <ul class="case__list">
+                <li>Organização do Feed</li>
+                <li>Ramais</li>
+                <li>Perfil do colaborador</li>
+                <li>Grupos</li>
+                <li>Ajustes no Chat</li>
+                <li>Identidade visual, base das cores dos sistemas da TI</li>
+                <li>Tema claro e escuro</li>
+              </ul>
             </div>
           </div>
         </article>
@@ -554,6 +606,11 @@
   </section>
 
 </main>
+
+<dialog class="lightbox" id="lightbox" aria-label="Print ampliado">
+  <button class="lightbox__close" type="button" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="lightbox__view"></div>
+</dialog>
 
 <script>
 (function () {
@@ -792,6 +849,37 @@
     new IntersectionObserver(function (e) { visible = e[0].isIntersecting; visible ? play() : stop(); }).observe(hero);
   }
   play();
+})();
+</script>
+
+<script>
+/* Prints dos projetos: ampliar e fechar (Esc é nativo do <dialog>) */
+(function () {
+  var box = document.getElementById('lightbox');
+  var view = box.querySelector('.lightbox__view');
+  var opener = null;
+
+  document.querySelectorAll('.shot').forEach(function (shot) {
+    shot.addEventListener('click', function () {
+      var source = shot.querySelector('img');
+      var img = new Image();
+      img.width = source.getAttribute('width');
+      img.height = source.getAttribute('height');
+      img.alt = source.alt;
+      img.src = source.src;
+      view.replaceChildren(img);
+      opener = shot;
+      box.showModal();
+    });
+  });
+
+  box.addEventListener('click', function (e) {
+    if (e.target.tagName !== 'IMG') box.close();
+  });
+  box.addEventListener('close', function () {
+    view.replaceChildren();
+    if (opener) opener.focus({ preventScroll: true });
+  });
 })();
 </script>
 </body>
